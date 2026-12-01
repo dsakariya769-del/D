@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yellow Notes — A4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --paper: #fff4c9; --ink: #383326; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; padding: 22px 14px 40px;
+    background: #e9e5d8; color: var(--ink);
+    font-family: system-ui, sans-serif;
+  }
+  .toolbar {
+    max-width: 900px; margin: 0 auto 16px; display: flex; gap: 10px;
+    justify-content: center; flex-wrap: wrap;
+  }
+  button {
+    border: 0; border-radius: 10px; padding: 11px 17px;
+    background: #39372f; color: white; font-size: 14px; cursor: pointer;
+  }
+  button.secondary { background: #77715f; }
+  .hint { text-align: center; color: #686354; font-size: 13px; margin: 0 auto 14px; }
+  .paper {
+    width: 210mm; min-height: 297mm; margin: 0 auto;
+    padding: 20mm 19mm; background: var(--paper);
+    box-shadow: 0 8px 32px #0002; position: relative;
+  }
+  .paper:before {
+    content: ""; position: absolute; left: 14mm; top: 20mm; bottom: 20mm;
+    border-left: 1px solid #d9b86a; opacity: .55; pointer-events: none;
+  }
+  .heading {
+    font: 600 28px/1.2 "Caveat", cursive; margin: 0 0 12px;
+    color: #655538; outline: none; min-height: 34px;
+  }
+  #notes {
+    min-height: 245mm; outline: none; white-space: pre-wrap;
+    overflow-wrap: anywhere; font: 500 23px/1.55 "Caveat", cursive;
+    color: var(--ink); padding-left: 4mm;
+  }
+  #notes:empty:before { content: "Start writing here..."; color: #a69a79; }
+  @media (max-width: 800px) {
+    body { padding: 12px 6px 28px; }
+    .paper { width: 100%; min-height: 0; padding: 34px 22px 45px 38px; }
+    .paper:before { left: 25px; top: 34px; bottom: 34px; }
+    #notes { min-height: 70vh; font-size: 21px; }
+  }
+  @page { size: A4; margin: 0; }
+  @media print {
+    html, body { width: 210mm; height: 297mm; margin: 0 !important; padding: 0 !important; background: var(--paper) !important; }
+    .toolbar, .hint { display: none !important; }
+    .paper {
+      width: 210mm !important; height: 297mm !important; min-height: 297mm !important;
+      margin: 0 !important; padding: 20mm 19mm !important;
+      box-shadow: none !important; background: var(--paper) !important;
+      -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
+      break-after: avoid;
+    }
+    #notes { min-height: 245mm; font-size: 23px; }
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <button onclick="saveNotes()">Save</button>
+    <button class="secondary" onclick="loadNotes()">Load saved notes</button>
+    <button onclick="exportPDF()">Export A4 PDF</button>
+    <button class="secondary" onclick="clearNotes()">Clear page</button>
+  </div>
+  <p class="hint">Your writing is saved in this browser on this device. For PDF, choose “Save as PDF” and enable background graphics.</p>
+  <main class="paper">
+    <h1 class="heading" id="heading" contenteditable="true" spellcheck="false">My Notes</h1>
+    <div id="notes" contenteditable="true" spellcheck="false"></div>
+  </main>
+<script>
+const KEY = "yellowA4HandwritingNotes_v1";
+const heading = document.getElementById("heading");
+const notes = document.getElementById("notes");
+
+function saveNotes() {
+  localStorage.setItem(KEY, JSON.stringify({ heading: heading.innerText, notes: notes.innerText }));
+  alert("Saved on this device.");
+}
+function loadNotes() {
+  const saved = localStorage.getItem(KEY);
+  if (!saved) { alert("No saved notes found yet."); return; }
+  const data = JSON.parse(saved);
+  heading.innerText = data.heading || "My Notes";
+  notes.innerText = data.notes || "";
+}
+function clearNotes() {
+  if (confirm("Clear the writing on this page?")) {
+    heading.innerText = "My Notes";
+    notes.innerText = "";
+    localStorage.removeItem(KEY);
+  }
+}
+function exportPDF() {
+  window.print();
+}
+let saveTimer;
+document.addEventListener("input", () => {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    localStorage.setItem(KEY, JSON.stringify({ heading: heading.innerText, notes: notes.innerText }));
+  }, 500);
+});
+loadNotes();
+</script>
+</body>
+</html>
